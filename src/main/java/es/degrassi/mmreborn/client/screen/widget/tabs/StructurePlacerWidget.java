@@ -10,7 +10,6 @@ import es.degrassi.mmreborn.client.item.MMRItemTooltipComponent;
 import es.degrassi.mmreborn.client.screen.ControllerScreen;
 import es.degrassi.mmreborn.client.screen.popup.ConfirmationPopup;
 import es.degrassi.mmreborn.client.screen.widget.ItemOrIconButton;
-import es.degrassi.mmreborn.common.data.MMRConfig;
 import es.degrassi.mmreborn.common.network.client.CPlaceStructurePacket;
 import es.degrassi.mmreborn.common.util.CycleTimer;
 import es.degrassi.mmreborn.common.util.Utils;
@@ -54,9 +53,11 @@ public class StructurePlacerWidget extends TopTabWidget {
     this.parentScreen = parentScreen;
     this.machine = machine;
     this.controllerPos = controllerPos;
-    int positions = parentScreen.getMenu().getEntity().getFoundMachine().getPattern().getBlocks(Direction.NORTH).size();
-    int positionsWithout = parentScreen.getMenu().getEntity().getFoundMachine().getPattern().getBlocksFiltered(Direction.NORTH).size();
-    this.tooltipTime = Component.translatable("mmr.gui.structure.time.tooltip", MMRConfig.get().delayOperation.get());
+    var dynamic = parentScreen.getMenu().getEntity().getFoundMachine();
+    var opTime = dynamic.getOperationTime();
+    int positions = dynamic.getPattern().getBlocks(Direction.NORTH).size() * opTime;
+    int positionsWithout = dynamic.getPattern().getBlocksFiltered(Direction.NORTH).size() * opTime;
+    this.tooltipTime = Component.translatable("mmr.gui.structure.time.tooltip", opTime);
     this.time = Component.translatable("mmr.gui.structure.time", Utils.decimalFormat(positions / 20f), positions);
     this.timeWithout = Component.translatable("mmr.gui.structure.time", Utils.decimalFormat(positionsWithout / 20f), positionsWithout);
   }

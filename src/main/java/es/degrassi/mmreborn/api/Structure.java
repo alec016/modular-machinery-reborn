@@ -87,7 +87,7 @@ public class Structure {
     BlockPos.MutableBlockPos worldPos = new BlockPos.MutableBlockPos();
     AtomicInteger ticks = new AtomicInteger(0);
     for (BlockPos pos : blocks.keySet()) {
-      TaskDelayer.enqueue(ticks.getAndAdd(MMRConfig.get().delayOperation.get()), () -> {
+      TaskDelayer.enqueue(ticks.getAndAdd(machine.getOperationTime()), () -> {
         BlockIngredient ingredient = blocks.get(pos);
         if (
             ingredient.equals(BlockIngredient.AIR) ||
@@ -229,7 +229,7 @@ public class Structure {
       if (info.getState().isAir()) continue;
       if (info.getEntity() instanceof MachineControllerEntity) continue;
       if (ingredient.test(info)) {
-        TaskDelayer.enqueue(delay.getAndAdd(MMRConfig.get().delayOperation.get()), () -> {
+        TaskDelayer.enqueue(delay.getAndAdd(machine.getOperationTime()), () -> {
           var wp = new BlockPos.MutableBlockPos();
           wp.set(pos.getX() + controllerPos.getX(), pos.getY() + controllerPos.getY(), pos.getZ() + controllerPos.getZ());
           if (!info.getState().getFluidState().isEmpty() && info.getState().getFluidState().isSource()) {
@@ -270,8 +270,8 @@ public class Structure {
 
   private static void setBlock(Level world, BlockPos pos, PartialBlockState state, ServerPlayer player) {
     world.setBlockAndUpdate(pos, state.getBlockState());
-    if (state.isFluid()) world.playSound(player, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS);
-    else world.playSound(player, pos, state.getBlockState().getSoundType(world, pos, player).getBreakSound(), SoundSource.BLOCKS);
+    if (state.isFluid()) world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS);
+    else world.playSound(null, pos, state.getBlockState().getSoundType(world, pos, player).getBreakSound(), SoundSource.BLOCKS);
     BlockEntity tile = world.getBlockEntity(pos);
     if (tile != null && state.getNbt() != null && !state.getNbt().isEmpty()) {
       CompoundTag nbt = state.getNbt().copy();

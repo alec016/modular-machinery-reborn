@@ -3,7 +3,6 @@ package es.degrassi.mmreborn.client.screen.widget.tabs;
 import es.degrassi.mmreborn.client.screen.ControllerScreen;
 import es.degrassi.mmreborn.client.screen.popup.ConfirmationPopup;
 import es.degrassi.mmreborn.client.screen.widget.ItemOrIconButton;
-import es.degrassi.mmreborn.common.data.MMRConfig;
 import es.degrassi.mmreborn.common.network.client.CBreakStructurePacket;
 import es.degrassi.mmreborn.common.util.Utils;
 import net.minecraft.client.Minecraft;
@@ -33,8 +32,9 @@ public class StructureBreakWidget extends TopTabWidget {
     this.parentScreen = parentScreen;
     this.machine = machine;
     this.controllerPos = controllerPos;
-    int positions = parentScreen.getMenu().getEntity().getFoundMachine().getPattern().getBlocks(Direction.NORTH).size();
-    this.tooltipTime = Component.translatable("mmr.gui.structure.time.tooltip", MMRConfig.get().delayOperation.get());
+    var opTime = parentScreen.getMenu().getEntity().getFoundMachine().getOperationTime();
+    int positions = parentScreen.getMenu().getEntity().getFoundMachine().getPattern().getBlocks(Direction.NORTH).size() * opTime;
+    this.tooltipTime = Component.translatable("mmr.gui.structure.time.tooltip", opTime);
     this.time = Component.translatable("mmr.gui.structure.time", Utils.decimalFormat(positions / 20f), positions);
   }
 

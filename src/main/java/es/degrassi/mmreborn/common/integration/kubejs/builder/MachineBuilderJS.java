@@ -1,11 +1,11 @@
 package es.degrassi.mmreborn.common.integration.kubejs.builder;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonPrimitive;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.JsonOps;
-import dev.latvian.mods.kubejs.event.KubeEvent;
 import es.degrassi.mmreborn.ModularMachineryReborn;
 import es.degrassi.mmreborn.api.Structure;
 import es.degrassi.mmreborn.api.codec.DefaultCodecs;
@@ -14,9 +14,9 @@ import es.degrassi.mmreborn.common.data.Config;
 import es.degrassi.mmreborn.common.data.MMRConfig;
 import es.degrassi.mmreborn.common.machine.DynamicMachine;
 import es.degrassi.mmreborn.common.machine.MachineHatchType;
-import es.degrassi.mmreborn.common.util.sound.Sounds;
 import es.degrassi.mmreborn.common.manager.crafting.MachineStatus;
 import es.degrassi.mmreborn.common.util.MachineModelLocation;
+import es.degrassi.mmreborn.common.util.sound.Sounds;
 import lombok.Getter;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +34,7 @@ public class MachineBuilderJS {
   private String name;
   private String color;
   private Integer intColor;
+  private Integer operationTime;
   private StructureBuilderJS structure;
   private final Map<MachineStatus, MachineModelLocation> controllerModels;
   private final List<ModifierReplacement> modifiers;
@@ -101,11 +102,20 @@ public class MachineBuilderJS {
     return this;
   }
 
+  public MachineBuilderJS operationTime(Integer ticks) {
+    Preconditions.checkArgument(ticks > 0, "Operation time ticks must be greater than 0");
+    this.operationTime = ticks;
+    return this;
+  }
+
   public DynamicMachine build() {
     DynamicMachine machine = new DynamicMachine(id, sounds, textureMap);
     machine.setPattern(structure == null ? Structure.EMPTY : structure.build(modifiers));
     machine.setControllerModels(controllerModels);
     machine.setLocalizedName(Optional.ofNullable(name));
+    if (operationTime != null) {
+      machine.setOperationTime(operationTime);
+    }
     if (intColor != null)
       machine.setDefinedColor(intColor);
     else if(color != null)

@@ -24,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -48,14 +47,16 @@ public class DynamicMachine {
           RegistrarCodec.HATCH_TYPE,
           TextureableMachineEntity.CODEC,
           "Formed Textures by HatchType"
-      ).optionalFieldOf("formed_textures", Maps.newHashMap()).forGetter(DynamicMachine::getFormedTextures)
+      ).optionalFieldOf("formed_textures", Maps.newHashMap()).forGetter(DynamicMachine::getFormedTextures),
+      NamedCodec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("operation_time", 5).forGetter(DynamicMachine::getOperationTime)
   ).apply(instance,
-      (registryName, localizedName, pattern, color, controllerModels, sounds, formedTextures) -> {
+      (registryName, localizedName, pattern, color, controllerModels, sounds, formedTextures, time) -> {
     DynamicMachine machine = new DynamicMachine(registryName, sounds, formedTextures);
     machine.setPattern(pattern);
     machine.setLocalizedName(localizedName);
     machine.setDefinedColor(color);
     machine.setControllerModels(controllerModels);
+    machine.setOperationTime(time);
     return machine;
   }), "Dynamic Machine");
 
@@ -73,6 +74,7 @@ public class DynamicMachine {
   private Optional<String> localizedName = Optional.empty();
   private Structure pattern = Structure.EMPTY;
   private int definedColor = Config.machineColor;
+  private int operationTime = 5;
   private final Map<MachineStatus, MachineModelLocation> controllerModels;
   private final Map<MachineStatus, Sounds> sounds;
   private final Map<MachineHatchType, Pair<Boolean, Pair<Optional<ResourceLocation>, Optional<ResourceLocation>>>> formedTextures;
