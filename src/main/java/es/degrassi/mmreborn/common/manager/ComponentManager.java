@@ -126,7 +126,7 @@ public class ComponentManager implements INBTSerializable<CompoundTag>, ISyncabl
                 .getPattern()
                 .getPattern()
                 .getModifiers(controller.getFacing())
-                .get(key)
+                .getOrDefault(key, Collections.emptyList())
                 .parallelStream()
                 .filter(modifier -> modifier.test(new BlockInWorld(
                     controller.getLevel(),
@@ -197,16 +197,13 @@ public class ComponentManager implements INBTSerializable<CompoundTag>, ISyncabl
           fC.get(pos)
               .map(MachineComponent::getComponentType)
               .ifPresent(toRefreshComponent::add);
+          var key = pos.offset(-controllerPos.getX(), -controllerPos.getY(), -controllerPos.getZ());
           var isModifierToo = controller.getFoundMachine()
               .getPattern()
               .getPattern()
-              .getModifiers()
-              .parallelStream()
-              .map(ModifierReplacement::getPosition)
-              .map(controllerPos::offset)
-              .anyMatch(pos::equals);
+              .getModifiers(controller.getFacing())
+              .containsKey(key);
           if (!isModifierToo) return;
-          var key = pos.offset(-controllerPos.getX(), -controllerPos.getY(), -controllerPos.getZ());
           fM.refresh(key);
           fM.get(key)
               .parallelStream()
